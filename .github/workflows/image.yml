@@ -1,0 +1,33 @@
+name: image
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    name: image and contract (amd64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.10"
+          enable-cache: false
+      - run: uv sync --locked
+      - run: docker build -t logs:ci .
+      - name: The tests against the running container
+        run: LOGS_TEST_IMAGE=logs:ci uv run pytest tests/container
+      - run: docker image inspect logs:ci --format '{{.Size}} bytes, user {{.Config.User}}'
