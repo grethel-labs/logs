@@ -120,13 +120,17 @@ def test_full_disk_budget_drops_the_oldest_days(tmp_path: Path) -> None:
             answer = service.client.ok("/v1/count", service.client.read, body)
             return [c["start"][:10] for c in answer["counts"]]
 
-        deadline = time.monotonic() + 180
-        while len(days()) > 6 and time.monotonic() < deadline:
-            time.sleep(5)
-        kept = days()
-        assert len(kept) <= 6, kept
-        # What is left is the newest days, without a gap.
         expected = [(now - timedelta(days=age, minutes=1)).date().isoformat() for age in range(20)]
+        deadline = time.monotonic() + 180
+        # Fresh lines become visible after a moment, and the store looks at its budget
+        # about once a minute: wait until today is there and the oldest day is gone.
+        while time.monotonic() < deadline:
+            kept = days()
+            if expected[0] in kept and expected[9] not in kept and len(kept) <= 6:
+                break
+            time.sleep(5)
+        # What is left is the newest days, without a gap.
+        assert 0 < len(kept) <= 6, kept
         assert kept == sorted(expected[: len(kept)])
     finally:
         remove(service)
