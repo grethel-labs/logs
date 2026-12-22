@@ -1,0 +1,7 @@
+schemaVersion: v0alpha1
+name: logs
+status: in-development
+capabilities:
+  implemented: [validate, status]
+  not_implemented: [plan, apply, health, backup, restore, upgrade, destroy]
+dependencies: []

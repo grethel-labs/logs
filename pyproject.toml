@@ -1,0 +1,70 @@
+[project]
+name = "logs-service"
+description = "A central log for a fleet: VictoriaLogs behind a token front, with a small contract"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.13"
+dynamic = ["version"]
+dependencies = ["cryptography>=44"]
+
+[project.scripts]
+logs-service = "logs_service.cli:main"
+
+[project.urls]
+Repository = "https://github.com/grethel-labs/logs"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.15",
+    "opentelemetry-proto>=1.30",
+    "pytest>=8.3",
+    "ruff>=0.9",
+    "types-protobuf>=5",
+]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/logs_service/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/logs_service"]
+
+[tool.uv]
+# Only releases that have been public for at least two weeks are resolved.
+# Raise this date deliberately when updating dependencies.
+exclude-newer = "2026-12-08T00:00:00Z"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RUF", "PT", "PL", "N", "A", "T20", "DTZ"]
+ignore = ["PLR2004", "PLR0911", "PLR0912", "PLR0913", "PLR0917"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "PLC0415", "T20"]
+"scripts/**" = ["T20", "S"]
+"src/logs_service/cli.py" = ["T20"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["."]
+mypy_path = ["src", "scripts", "tests/container"]
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["opentelemetry.proto.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+addopts = "-q"
+pythonpath = ["scripts", "tests/container"]
+filterwarnings = ["error"]

@@ -1,0 +1,12 @@
+logs, by Grethel Labs (Apache-2.0)
+
+The container image holds these programs, each copied unchanged from the image its
+vendor publishes (versions and digests are in the Dockerfile):
+
+- VictoriaLogs (the log store), Copyright VictoriaMetrics, Inc., Apache License 2.0,
+  https://github.com/VictoriaMetrics/VictoriaLogs
+- vmauth (the front), Copyright VictoriaMetrics, Inc., Apache License 2.0,
+  https://github.com/VictoriaMetrics/VictoriaMetrics
+
+The text of the Apache License 2.0 is in LICENSE. The image also holds Python and the
+`cryptography` package (with its dependencies) under their own licenses, on Alpine Linux.
